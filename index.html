@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>面试考核</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Helvetica Neue', sans-serif; 
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 16px;
+        }
+        .container { max-width: 500px; margin: 0 auto; }
+        
+        .start-page {
+            background: #fff;
+            border-radius: 16px;
+            padding: 40px 24px;
+            text-align: center;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+        .start-page h1 { color: #333; font-size: 24px; margin-bottom: 16px; }
+        .start-page p { color: #666; margin-bottom: 30px; }
+        .start-page .info { background: #f5f5f5; border-radius: 8px; padding: 16px; margin-bottom: 24px; text-align: left; }
+        .start-page .info-item { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #eee; }
+        .start-page .info-item:last-child { border-bottom: none; }
+        
+        .form-group { margin-bottom: 20px; text-align: left; }
+        .form-group label { display: block; margin-bottom: 8px; color: #333; font-weight: 500; }
+        .form-group input { 
+            width: 100%; padding: 14px 16px; border: 2px solid #e8e8e8; border-radius: 10px; 
+            font-size: 16px; transition: border-color 0.3s;
+        }
+        .form-group input:focus { outline: none; border-color: #667eea; }
+        
+        .btn { 
+            width: 100%; padding: 16px; border: none; border-radius: 12px; 
+            font-size: 18px; font-weight: 600; cursor: pointer; transition: all 0.3s;
+        }
+        .btn-start { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: #fff; }
+        .btn-start:active { transform: scale(0.98); }
+        
+        .exam-page { display: none; }
+        .progress-bar { background: rgba(255,255,255,0.3); border-radius: 10px; height: 8px; margin-bottom: 20px; overflow: hidden; }
+        .progress-fill { background: #fff; height: 100%; border-radius: 10px; transition: width 0.3s ease; }
+        .progress-text { color: #fff; text-align: center; margin-bottom: 12px; font-size: 14px; }
+        
+        .question-card {
+            background: #fff;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            animation: slideIn 0.3s ease;
+        }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        .question-number { color: #667eea; font-size: 14px; font-weight: 600; margin-bottom: 12px; }
+        .question-text { color: #333; font-size: 18px; line-height: 1.6; margin-bottom: 24px; }
+        
+        .options { display: flex; flex-direction: column; gap: 12px; }
+        .option {
+            display: flex; align-items: center; padding: 16px; 
+            border: 2px solid #e8e8e8; border-radius: 12px;
+            cursor: pointer; transition: all 0.2s;
+        }
+        .option:active { transform: scale(0.98); }
+        .option.selected { border-color: #667eea; background: rgba(102,126,234,0.1); }
+        .option-label {
+            width: 32px; height: 32px; border-radius: 50%; 
+            background: #f0f0f0; display: flex; align-items: center; justify-content: center;
+            font-weight: 600; color: #666; margin-right: 12px; flex-shrink: 0;
+        }
+        .option.selected .option-label { background: #667eea; color: #fff; }
+        .option-text { color: #333; font-size: 16px; }
+        
+        .nav-buttons { display: flex; gap: 12px; margin-top: 24px; }
+        .btn-nav { flex: 1; padding: 14px; border: none; border-radius: 10px; font-size: 16px; font-weight: 500; cursor: pointer; }
+        .btn-prev { background: #f0f0f0; color: #666; }
+        .btn-next { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: #fff; }
+        .btn-nav:disabled { opacity: 0.5; cursor: not-allowed; }
+        
+        .result-page { display: none; }
+        .result-card {
+            background: #fff;
+            border-radius: 16px;
+            padding: 32px 24px;
+            text-align: center;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+        .result-icon { font-size: 64px; margin-bottom: 16px; }
+        .result-score { font-size: 48px; font-weight: 700; color: #667eea; margin-bottom: 8px; }
+        .result-text { color: #666; margin-bottom: 24px; }
+        .result-detail { 
+            background: #f5f5f5; border-radius: 10px; padding: 16px; 
+            display: flex; justify-content: space-around; margin-bottom: 24px;
+        }
+        .detail-item { text-align: center; }
+        .detail-num { font-size: 24px; font-weight: 600; color: #333; }
+        .detail-label { font-size: 12px; color: #999; }
+        .btn-retry { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: #fff; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="start-page" id="startPage">
+            <h1>📝 面试考核</h1>
+            <p>请认真作答，祝您取得好成绩！</p>
+            <div class="info">
+                <div class="info-item"><span>题目数量</span><span id="totalQuestions">-</span></div>
+                <div class="info-item"><span>题目类型</span><span>单选题</span></div>
+            </div>
+            <div class="form-group">
+                <label>请输入您的姓名</label>
+                <input type="text" id="userName" placeholder="请输入姓名">
+            </div>
+            <button class="btn btn-start" onclick="startExam()">开始答题</button>
+        </div>
+
+        <div class="exam-page" id="examPage">
+            <div class="progress-text" id="progressText"></div>
+            <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+            <div class="question-card">
+                <div class="question-number" id="questionNumber"></div>
+                <div class="question-text" id="questionText"></div>
+                <div class="options" id="optionsContainer"></div>
+                <div class="nav-buttons">
+                    <button class="btn-nav btn-prev" id="prevBtn" onclick="prevQuestion()">上一题</button>
+                    <button class="btn-nav btn-next" id="nextBtn" onclick="nextQuestion()">下一题</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="result-page" id="resultPage">
+            <div class="result-card">
+                <div class="result-icon" id="resultIcon">🎉</div>
+                <div class="result-score" id="resultScore"></div>
+                <div class="result-text" id="resultText"></div>
+                <div class="result-detail">
+                    <div class="detail-item"><div class="detail-num" id="correctCount"></div><div class="detail-label">答对</div></div>
+                    <div class="detail-item"><div class="detail-num" id="wrongCount"></div><div class="detail-label">答错</div></div>
+                    <div class="detail-item"><div class="detail-num" id="accuracy"></div><div class="detail-label">正确率</div></div>
+                </div>
+                <button class="btn btn-retry" onclick="retryExam()">重新答题</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ========== 在这里编辑题目 ==========
+        const questions = [
+            {
+                text: "Adobe Illustrator 的默认文件格式是什么？",
+                options: { A: ".psd", B: ".ai", C: ".pdf", D: ".eps" },
+                answer: "B"
+            },
+            {
+                text: "在 Illustrator 中，Ctrl+Z 的功能是？",
+                options: { A: "复制", B: "粘贴", C: "撤销", D: "保存" },
+                answer: "C"
+            },
+            {
+                text: "CMYK 颜色模式主要用于？",
+                options: { A: "网页设计", B: "印刷输出", C: "视频制作", D: "3D建模" },
+                answer: "B"
+            },
+            {
+                text: "矢量图形的特点是？",
+                options: { A: "放大会模糊", B: "文件体积大", C: "无限缩放不失真", D: "只能显示照片" },
+                answer: "C"
+            },
+            {
+                text: "RGB 颜色模式中，白色的数值是？",
+                options: { A: "0,0,0", B: "255,255,255", C: "128,128,128", D: "255,0,0" },
+                answer: "B"
+            }
+        ];
+        // ========== 题目编辑结束 ==========
+
+        let currentIndex = 0;
+        let userAnswers = [];
+        let userName = '';
+
+        document.getElementById('totalQuestions').textContent = questions.length + ' 题';
+
+        function startExam() {
+            userName = document.getElementById('userName').value.trim();
+            if (!userName) { alert('请输入您的姓名'); return; }
+            userAnswers = new Array(questions.length).fill(null);
+            currentIndex = 0;
+            document.getElementById('startPage').style.display = 'none';
+            document.getElementById('examPage').style.display = 'block';
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            const q = questions[currentIndex];
+            const total = questions.length;
+            document.getElementById('progressText').textContent = `第 ${currentIndex + 1} 题 / 共 ${total} 题`;
+            document.getElementById('progressFill').style.width = `${((currentIndex + 1) / total) * 100}%`;
+            document.getElementById('questionNumber').textContent = `第 ${currentIndex + 1} 题`;
+            document.getElementById('questionText').textContent = q.text;
+            document.getElementById('optionsContainer').innerHTML = ['A', 'B', 'C', 'D'].map(key => `
+                <div class="option ${userAnswers[currentIndex] === key ? 'selected' : ''}" onclick="selectOption('${key}')">
+                    <div class="option-label">${key}</div>
+                    <div class="option-text">${q.options[key]}</div>
+                </div>
+            `).join('');
+            document.getElementById('prevBtn').disabled = currentIndex === 0;
+            document.getElementById('nextBtn').textContent = currentIndex === total - 1 ? '提交' : '下一题';
+        }
+
+        function selectOption(key) { userAnswers[currentIndex] = key; renderQuestion(); }
+        function prevQuestion() { if (currentIndex > 0) { currentIndex--; renderQuestion(); } }
+        function nextQuestion() {
+            if (userAnswers[currentIndex] === null) { alert('请选择一个答案'); return; }
+            if (currentIndex < questions.length - 1) { currentIndex++; renderQuestion(); }
+            else { showResult(); }
+        }
+
+        function showResult() {
+            let correct = 0;
+            questions.forEach((q, i) => { if (userAnswers[i] === q.answer) correct++; });
+            const total = questions.length;
+            const score = Math.round((correct / total) * 100);
+            
+            document.getElementById('examPage').style.display = 'none';
+            document.getElementById('resultPage').style.display = 'block';
+            document.getElementById('resultScore').textContent = score + '分';
+            document.getElementById('correctCount').textContent = correct;
+            document.getElementById('wrongCount').textContent = total - correct;
+            document.getElementById('accuracy').textContent = Math.round((correct / total) * 100) + '%';
+            
+            if (score >= 80) {
+                document.getElementById('resultIcon').textContent = '🎉';
+                document.getElementById('resultText').textContent = '太棒了！成绩优秀！';
+            } else if (score >= 60) {
+                document.getElementById('resultIcon').textContent = '👍';
+                document.getElementById('resultText').textContent = '不错，继续加油！';
+            } else {
+                document.getElementById('resultIcon').textContent = '💪';
+                document.getElementById('resultText').textContent = '还需努力，再接再厉！';
+            }
+        }
+
+        function retryExam() {
+            document.getElementById('resultPage').style.display = 'none';
+            document.getElementById('startPage').style.display = 'block';
+            document.getElementById('userName').value = '';
+        }
+    </script>
+</body>
+</html>
